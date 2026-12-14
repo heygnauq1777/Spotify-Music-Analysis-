@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Phân tích Xu hướng Âm nhạc & Dự đoán Độ phổ biến Bài hát trên Spotify (2009–2025)</title>
+<style>
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #ffffff;
+    color: #191414;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    padding: 48px 64px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+  }
+  .slide:last-child {
+    page-break-after: auto;
+  }
+
+  /* Cover & Closing Slides */
+  .slide-dark {
+    background: linear-gradient(135deg, #121212 0%, #191414 60%, #0d3b1e 100%);
+    color: #ffffff;
+    justify-content: center;
+  }
+  .slide-dark .accent-bar {
+    width: 88px;
+    height: 6px;
+    background: #1DB954;
+    border-radius: 3px;
+    margin-bottom: 28px;
+  }
+  .slide-dark h1 {
+    font-size: 46px;
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    max-width: 1050px;
+  }
+  .slide-dark .subtitle {
+    font-size: 22px;
+    color: #1DB954;
+    font-weight: 600;
+    margin-bottom: 40px;
+  }
+  .slide-dark .meta {
+    font-size: 20px;
+    color: #b3b3b3;
+    line-height: 1.6;
+    border-left: 3px solid #1DB954;
+    padding-left: 18px;
+  }
+  .slide-dark .meta strong {
+    color: #ffffff;
+  }
+
+  /* Standard Content Slide Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #e8ecef;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .tag {
+    background: #1DB954;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .header h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #191414;
+  }
+
+  /* Content Area */
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    height: 100%;
+    align-items: start;
+  }
+  .card {
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px 26px;
+  }
+  .card-accent {
+    border-left: 5px solid #1DB954;
+  }
+  .card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #191414;
+    margin-bottom: 12px;
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  li {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #2d3748;
+    padding-left: 22px;
+    position: relative;
+  }
+  li::before {
+    content: "●";
+    color: #1DB954;
+    font-size: 12px;
+    position: absolute;
+    left: 0;
+    top: 4px;
+  }
+  code {
+    background: #edf2f7;
+    color: #0d6e32;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .highlight-box {
+    background: #e9f9ef;
+    border: 1px solid #b7ebca;
+    border-left: 5px solid #1DB954;
+    border-radius: 10px;
+    padding: 16px 22px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #144d29;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 19px;
+    margin-top: 8px;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  th {
+    background: #191414;
+    color: #ffffff;
+    text-align: left;
+    padding: 16px 22px;
+    font-weight: 700;
+  }
+  td {
+    padding: 16px 22px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #2d3748;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  tr.best-row {
+    background: #e9f9ef;
+    font-weight: 600;
+  }
+
+  /* Charts */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .chart-box {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .chart-box img {
+    max-width: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .chart-caption {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #9ca3af;
+    border-top: 1px solid #f0f2f5;
+    padding-top: 10px;
+    margin-top: 12px;
+  }
+  .slide-dark .footer {
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: #9ca3af;
+    position: absolute;
+    bottom: 28px;
+    left: 64px;
+    right: 64px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TRANG BÌA -->
+<div class="slide slide-dark">
+  <div>
+    <div class="accent-bar"></div>
+    <div class="subtitle">CSC17104 – Programming for Data Science (FIT@HCMUS)</div>
+    <h1>Phân tích Xu hướng Âm nhạc &amp; Dự đoán Độ phổ biến Bài hát trên Spotify (2009–2025)</h1>
+    <div class="meta">
+      <div>Thực hiện: <strong>Nguyễn Đình Minh Quang</strong></div>
+      <div>MSSV: <strong>24127520</strong></div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Spotify Global Music Dataset (2009–2025)</span>
+    <span>Slide 1 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 2: GIỚI THIỆU DATASET & VẤN ĐỀ DỮ LIỆU -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">01 · Exploration</span>
+        <h2>Giới thiệu Dataset &amp; Vấn đề dữ liệu</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="highlight-box">
+        <strong>Nguồn dữ liệu:</strong> Spotify Global Music Dataset (2009–2025) — Kaggle (<code>wardabilal</code>), file gốc <code>track_data_final.csv</code> gồm <strong>8.778 dòng</strong> và <strong>15 cột</strong>.
+      </div>
+      <div class="card card-accent">
+        <h3>Các vấn đề dữ liệu phát hiện ở bước Exploration (01)</h3>
+        <ul>
+          <li><code>artist_followers</code> lệch phải rất mạnh (<strong>mean = 24,35M</strong> vs <strong>median = 6,27M</strong>).</li>
+          <li><code>track_duration_ms</code> có giá trị lỗi bất thường <strong>min = 0.0</strong>.</li>
+          <li>Thiếu dữ liệu nhẹ (<strong>&lt; 0,05%</strong>: 2–4 dòng ở thông tin nghệ sĩ / bài hát).</li>
+          <li><code>album_release_date</code> có <strong>201 dòng</strong> thiếu ngày/tháng (định dạng <code>YYYY</code> / <code>YYYY-MM</code>) và <strong>1.280 dòng</strong> phát hành trước năm 2009.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 2 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 3: QUY TRÌNH LÀM SẠCH & TIỀN XỬ LÝ -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">01 · Preprocessing</span>
+        <h2>Quy trình Làm sạch &amp; Tiền xử lý</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card card-accent">
+          <h3>Làm sạch cấp độ bảng (8.778 → 7.297 bài hát)</h3>
+          <ul>
+            <li>Xóa trùng lặp theo <code>track_id</code> (giữ nguyên <strong>8.778</strong> dòng).</li>
+            <li>Ép kiểu ngày phát hành → loại <strong>201</strong> dòng <code>NaT</code> (còn <strong>8.577</strong> dòng).</li>
+            <li>Lọc giai đoạn <strong>2009–2025</strong> → loại <strong>1.280</strong> dòng trước 2009 (còn <strong>7.297</strong> dòng).</li>
+            <li>Lọc <code>track_duration_ms &gt; 0</code> và quy đổi sang phút (<code>track_duration_min</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Chống Data Leakage ở Machine Learning</h3>
+          <ul>
+            <li>Toàn bộ <code>SimpleImputer</code> và <code>StandardScaler</code> được đóng gói trong <code>scikit-learn Pipeline</code>.</li>
+            <li>Chỉ thực hiện <code>fit</code> trên tập <strong>Train</strong>, tuyệt đối không dùng thông tin từ tập Test.</li>
+            <li>Đảm bảo quy trình tái lập (<em>Reproducible</em>) và đánh giá khách quan trên dữ liệu tương lai.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 3 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 4: CÂU HỎI 1 (NON-ML) -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">02 · Non-ML Analysis</span>
+        <h2>Câu hỏi 1 — Xu hướng Thời lượng &amp; Explicit</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="highlight-box">
+        <strong>Câu hỏi nghiên cứu:</strong> Từ 2009–2025, thời lượng bài hát và tỷ lệ <code>explicit</code> thay đổi thế nào, và xu hướng rút ngắn thời lượng có còn đúng khi kiểm soát theo <code>album_type</code> (single vs album)?
+      </div>
+      <div class="grid-2">
+        <div class="card card-accent">
+          <h3>Ý nghĩa</h3>
+          <ul>
+            <li>Kiểm chứng giả thuyết phổ biến: <em>"nhạc ngày càng ngắn đi trong kỷ nguyên streaming / TikTok"</em>.</li>
+            <li>Phân biệt tác động thực sự của xu hướng sáng tác với sự gia tăng tỷ lệ phát hành single.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Phương pháp (D2–D6)</h3>
+          <ul>
+            <li>Phân tích theo năm kết hợp <strong>rolling 3 năm</strong> (D2).</li>
+            <li>Tạo biến dẫn xuất phục vụ so sánh giai đoạn (D3).</li>
+            <li>Kiểm soát biến nhiễu <code>album_type</code> (D4).</li>
+            <li>Ước lượng khoảng tin cậy <strong>Bootstrap 95% CI</strong> (D5).</li>
+            <li><strong>Robustness check</strong> trên dải 1–10 phút (D6).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 4 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 5: KẾT QUẢ CÂU HỎI 1 (NON-ML) -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">02 · Results</span>
+        <h2>Kết quả Câu hỏi 1 (Non-ML)</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="chart-grid">
+        <div class="chart-box">
+          <img src="02_analysis_cell13_0.png" alt="Thời lượng & Explicit theo năm">
+          <div class="chart-caption">Biểu đồ 1: Thời lượng &amp; Explicit theo năm (02_analysis.ipynb)</div>
+        </div>
+        <div class="chart-box">
+          <img src="02_analysis_cell14_0.png" alt="Boxplot single vs album">
+          <div class="chart-caption">Biểu đồ 2: Boxplot single vs album (02_analysis.ipynb)</div>
+        </div>
+      </div>
+      <div class="card card-accent" style="padding: 14px 20px;">
+        <ul style="gap: 6px;">
+          <li style="font-size: 16px;">Thời lượng trung bình giảm <strong>0,696 phút (~42 giây)</strong> từ 2009–2014 sang 2020–2025 (<strong>95% CI: [-0,751, -0,635]</strong> phút).</li>
+          <li style="font-size: 16px;"><strong>Kiểm soát biến nhiễu (<code>album_type</code>):</strong> Xu hướng giảm vẫn đúng ở cả <code>single</code> lẫn <code>album</code> (không phải chỉ do tăng tỷ lệ single).</li>
+          <li style="font-size: 16px;"><strong>Robustness check (1–10 phút):</strong> Mức giảm giữ nguyên <strong>-0,693 phút</strong> (<strong>95% CI: [-0,753, -0,639]</strong>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 5 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 6: CÂU HỎI 2 (ML) -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">03 · Machine Learning</span>
+        <h2>Câu hỏi 2 — Dự đoán Độ phổ biến Bài hát</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="highlight-box">
+        <strong>Câu hỏi nghiên cứu:</strong> Có thể dự đoán bài hát đạt mức phổ biến cao (<code>track_popularity &gt;= 60</code>) dựa trên vị thế hiện tại của nghệ sĩ (<code>artist_popularity</code>, <code>artist_followers</code>) và cấu trúc phát hành?
+      </div>
+      <div class="card card-accent">
+        <h3>Thiết kế thí nghiệm tránh Data Leakage</h3>
+        <ul>
+          <li><strong>Chia tập theo thời gian (Time-based split):</strong>
+            <br>Train: <strong>2009–2022</strong> (5.345 bài hát) &nbsp;|&nbsp; Test: <strong>2023–2025</strong> (1.952 bài hát).
+          </li>
+          <li><strong>So sánh 3 mô hình trong Pipeline:</strong>
+            <code>DummyClassifier</code> (baseline), <code>LogisticRegression</code>, và <code>RandomForestClassifier</code>.
+          </li>
+          <li>Siêu tham số được tinh chỉnh bằng <strong>5-fold Cross-Validation</strong> chỉ trên tập Train.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 6 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 7: KẾT QUẢ MÔ HÌNH ML -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">03 · Evaluation</span>
+        <h2>Kết quả Mô hình ML (Test Set 2023–2025)</h2>
+      </div>
+    </div>
+    <div class="content">
+      <table>
+        <thead>
+          <tr>
+            <th>Mô hình</th>
+            <th>CV ROC-AUC (Train)</th>
+            <th>Test F1-score</th>
+            <th>Test ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dummy (Baseline)</td>
+            <td>—</td>
+            <td>0.0000</td>
+            <td>0.5000</td>
+          </tr>
+          <tr class="best-row">
+            <td>Logistic Regression</td>
+            <td>0.7495</td>
+            <td>0.7735</td>
+            <td>0.8866</td>
+          </tr>
+          <tr>
+            <td>Random Forest</td>
+            <td>0.7983</td>
+            <td>0.7605</td>
+            <td>0.8675</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight-box" style="margin-top: 12px;">
+        <strong>Nhận xét:</strong> Cả hai mô hình đều vượt xa baseline (<strong>ROC-AUC ≈ 0.87–0.89</strong> vs <strong>0.50</strong>), chứng minh vị thế nghệ sĩ và cấu trúc phát hành có khả năng dự đoán tốt độ phổ biến bài hát trên tập dữ liệu tương lai (2023–2025).
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 7 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 8: GIẢI THÍCH MÔ HÌNH & PHÂN TÍCH LỖI -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">03 · Interpretation</span>
+        <h2>Giải thích Mô hình &amp; Phân tích Lỗi</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="chart-grid">
+        <div class="chart-box">
+          <img src="03_ml_question_cell11_0.png" alt="Confusion Matrix">
+          <div class="chart-caption">Confusion Matrix (03_ml_question.ipynb)</div>
+        </div>
+        <div class="chart-box">
+          <img src="03_ml_question_cell13_0.png" alt="Permutation Importance">
+          <div class="chart-caption">Permutation Importance (03_ml_question.ipynb)</div>
+        </div>
+      </div>
+      <div class="card card-accent" style="padding: 14px 20px;">
+        <ul style="gap: 6px;">
+          <li style="font-size: 16px;"><strong>Permutation Importance:</strong> <code>artist_popularity</code> và <code>log_artist_followers</code> là 2 yếu tố quyết định nhất.</li>
+          <li style="font-size: 16px;"><strong>Error Analysis:</strong> Tỷ lệ dự đoán sai tập trung ở các bài hát có độ phổ biến nằm sát ngưỡng <strong>60</strong> hoặc nghệ sĩ có <code>artist_popularity</code> cao nhưng bài hát mới chưa bứt phá.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 8 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 9: HẠN CHẾ & HƯỚNG PHÁT TRIỂN -->
+<div class="slide">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <span class="tag">04 · Discussion</span>
+        <h2>Hạn chế &amp; Hướng phát triển</h2>
+      </div>
+    </div>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card" style="border-left: 5px solid #e53e3e;">
+          <h3>Hạn chế hiện tại</h3>
+          <ul>
+            <li><code>artist_popularity</code> và <code>artist_followers</code> là giá trị tại thời điểm thu thập (<strong>2025</strong>), không phải giá trị lịch sử tại thời điểm bài hát ra mắt.</li>
+            <li>Dataset chỉ đại diện cho <strong>~7.300 bài hát</strong> sau khi lọc, thiếu các đặc trưng âm thanh chuyên sâu (<code>tempo</code>, <code>danceability</code>, <code>energy</code>).</li>
+          </ul>
+        </div>
+        <div class="card card-accent">
+          <h3>Hướng phát triển</h3>
+          <ul>
+            <li>Bổ sung dữ liệu lịch sử nghệ sĩ theo từng mốc thời gian phát hành.</li>
+            <li>Tích hợp thêm <strong>audio features</strong> từ Spotify API để nâng cao độ chính xác và khả năng khái quát hóa của mô hình.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>CSC17104 – Programming for Data Science</span>
+    <span>Slide 9 / 10</span>
+  </div>
+</div>
+
+<!-- SLIDE 10: CẢM ƠN & Q&A -->
+<div class="slide slide-dark">
+  <div>
+    <div class="accent-bar"></div>
+    <div class="subtitle">Tổng kết</div>
+    <h1>Cảm ơn Thầy/Cô và các bạn đã lắng nghe!</h1>
+    <div class="meta">
+      <div>Hoàn thành trọn vẹn quy trình Khoa học Dữ liệu tái lập (<strong>Reproducible</strong>) với 2 câu hỏi chuyên sâu.</div>
+      <div style="margin-top: 10px;">Sẵn sàng trả lời câu hỏi &amp; thảo luận (<strong>Q&amp;A</strong>).</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Nguyễn Đình Minh Quang — MSSV: 24127520</span>
+    <span>Slide 10 / 10</span>
+  </div>
+</div>
+
+</body>
+</html>

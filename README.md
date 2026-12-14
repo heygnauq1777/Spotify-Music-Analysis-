@@ -11,7 +11,7 @@
 - **Tên dataset:** Spotify Global Music Dataset (2009–2025)
 - **Nguồn:** Kaggle — [https://www.kaggle.com/datasets/wardabilal/spotify-global-music-dataset-20092025](https://www.kaggle.com/datasets/wardabilal/spotify-global-music-dataset-20092025) (Tác giả: `wardabilal`)
 - **File sử dụng chính:** `data/raw/track_data_final.csv` (8.778 dòng, 15 cột) — chọn bản raw thay vì `spotify_data clean.csv` để tự thực hiện và ghi nhận toàn bộ quá trình làm sạch dữ liệu.
-- **License:** `[Kiểm tra và điền License trên trang Kaggle]`
+- **License:** `[CC0: Public Domain](https://creativecommons.org/publicdomain/zero/1.0/)`
 - **Related Public Notebooks:** `[Liệt kê các notebook công khai trên Kaggle nếu có tham khảo; nếu không, ghi: Không sao chép từ notebook công khai nào. Các câu hỏi phân tích xu hướng có kiểm soát biến nhiễu (D2–D6) và mô hình ML time-based split được tự thiết kế riêng.]`
 
 ---
